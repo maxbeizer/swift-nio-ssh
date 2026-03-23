@@ -239,6 +239,11 @@ extension SSHMessage {
         var senderChannel: UInt32
         var initialWindowSize: UInt32
         var maximumPacketSize: UInt32
+
+        /// Additional bytes appended after channel-type-specific data.
+        /// Used by protocols like Dev Tunnels that extend the standard
+        /// SSH channel open message with extra fields (e.g. access tokens).
+        var extraData: ByteBuffer?
     }
 
     struct ChannelOpenConfirmationMessage: Equatable {
@@ -1408,6 +1413,11 @@ extension ByteBuffer {
             writtenBytes += self.writeInteger(UInt32(data.portToConnectTo))
             writtenBytes += self.writeSSHString((data.originatorAddress.ipAddress ?? "<nio-error>").utf8)
             writtenBytes += self.writeInteger(UInt32(data.originatorAddress.port ?? -1))
+        }
+
+        // Append any extra data after channel-type-specific fields
+        if var extra = message.extraData {
+            writtenBytes += self.writeBuffer(&extra)
         }
 
         return writtenBytes

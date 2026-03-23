@@ -485,7 +485,8 @@ extension SSHChildChannel: Channel, ChannelCore {
             let message = SSHMessage.ChannelOpenMessage(type: .init(self.type!),
                                                         senderChannel: self.state.localChannelIdentifier,
                                                         initialWindowSize: self.windowManager.targetWindowSize,
-                                                        maximumPacketSize: UInt32(self.multiplexer.maximumPacketSize))
+                                                        maximumPacketSize: UInt32(self.multiplexer.maximumPacketSize),
+                                                        extraData: self.type!.extraData)
             self.processOutboundMessage(.channelOpen(message), promise: nil)
             self.writePendingToMultiplexer()
         } else {

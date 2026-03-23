@@ -55,18 +55,25 @@ public extension SSHChannelType {
         /// The address of the initiating peer.
         public var originatorAddress: SocketAddress
 
+        /// Additional bytes appended after standard channel open fields.
+        /// Used by protocols like Dev Tunnels that extend the SSH channel
+        /// open message with extra fields (e.g. access tokens).
+        public var extraData: ByteBuffer?
+
         fileprivate private(set) var _targetPort: UInt16
 
-        public init(targetHost: String, targetPort: Int, originatorAddress: SocketAddress) {
+        public init(targetHost: String, targetPort: Int, originatorAddress: SocketAddress, extraData: ByteBuffer? = nil) {
             self.targetHost = targetHost
             self._targetPort = UInt16(targetPort)
             self.originatorAddress = originatorAddress
+            self.extraData = extraData
         }
 
         internal init(targetHost: String, targetPort: UInt16, originatorAddress: SocketAddress) {
             self.targetHost = targetHost
             self._targetPort = targetPort
             self.originatorAddress = originatorAddress
+            self.extraData = nil
         }
     }
 }
@@ -127,6 +134,18 @@ extension SSHMessage.ChannelOpenMessage.ChannelType {
             self = .directTCPIP(.init(hostToConnectTo: data.targetHost, portToConnectTo: data._targetPort, originatorAddress: data.originatorAddress))
         case .forwardedTCPIP(let data):
             self = .forwardedTCPIP(.init(hostListening: data.listeningHost, portListening: data._listeningPort, originatorAddress: data.originatorAddress))
+        }
+    }
+}
+
+extension SSHChannelType {
+    /// Returns the extra data from the channel type, if any.
+    internal var extraData: ByteBuffer? {
+        switch self {
+        case .directTCPIP(let data):
+            return data.extraData
+        case .session, .forwardedTCPIP:
+            return nil
         }
     }
 }
