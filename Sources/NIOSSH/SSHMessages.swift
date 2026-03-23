@@ -1417,7 +1417,14 @@ extension ByteBuffer {
 
         // Append any extra data after channel-type-specific fields
         if var extra = message.extraData {
+            #if DEBUG
+            print("[NIOSSH] writeChannelOpenMessage: appending \(extra.readableBytes) bytes of extraData")
+            #endif
             writtenBytes += self.writeBuffer(&extra)
+        } else {
+            #if DEBUG
+            print("[NIOSSH] writeChannelOpenMessage: no extraData")
+            #endif
         }
 
         return writtenBytes
